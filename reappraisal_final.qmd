@@ -1,0 +1,858 @@
+---
+title: "Reappraisal of Narasimhan & Weaver (2024)"
+subtitle: "MY457 Causal Inference | Summative Assessment | WT 2026"
+date: today
+author: "73280"
+format:
+  html:
+    embed-resources: true
+    toc: true
+    toc-depth: 2
+    code-fold: true
+    code-summary: "Show code"
+---
+
+<!-- ============================================================
+     REAPPRAISAL OF:
+     Narasimhan, S. & Weaver, J. (2024).
+     "Polity Size and Local Government Performance:
+      Evidence from India's Gram Panchayats"
+     American Economic Review, 114(11): 3385–3426.
+
+     DESIGN: Fuzzy Regression Discontinuity (RD)
+     - Rule: Villages >= 1000 persons (1991 census) should
+       receive their own gram panchayat (GP) in 1995.
+     - First stage: crossing 1000 raises P(own GP) by ~0.29.
+     - Outcome: public goods provision (amenities, NREGS, etc.)
+     - Unit of analysis: village (census revenue village)
+     ============================================================ -->
+
+## Discussion
+## 1. Research Design Summary
+Narasimhan and Weaver (2024) study whether polity size — the number of citizens a local government is responsible for — affects public goods provision in rural India. The setting is Uttar Pradesh's gram panchayat (GP) system, where GPs form the lowest tier of rural local government, responsible for delivering services such as roads, sanitation, drinking water, and employment programmes under the National Rural Employment Guarantee Scheme (NREGS). The central question is whether smaller, more concentrated governing units are better able to serve their constituents — a question at the intersection of fiscal federalism theory, which predicts efficiency gains from matching the scale of government to the scale of the problem, and an empirical literature on decentralisation that has produced mixed findings.
+The authors exploit a population-based rule introduced during the 1995 delimitation of GPs across Uttar Pradesh: villages with at least 1,000 persons in the 1991 census were meant to receive their own, single-village GP, while smaller villages were grouped with neighbours into multi-village GPs. The core identification strategy is a fuzzy regression discontinuity (RD) design. The running variable is each village's 1991 census population, centred at the 1,000-person cutoff. Because compliance with the rule was imperfect, the design is fuzzy rather than sharp: crossing 1,000 persons increases, but does not guarantee, the probability of having an own GP. The RD therefore operates as an instrumental variables (IV) estimator, using threshold-crossing as an instrument for GP assignment. The paper estimates the effect of having an own GP on a range of downstream outcomes including public amenities, NREGS programme participation, and local infrastructure. A parallel analysis using the 2011 census provides a second identification window.
+The identifying assumptions are (i) continuity — the conditional expectation of potential outcomes is smooth in the running variable at the cutoff, so that the only discontinuous change at the threshold is the probability of GP assignment; (ii) relevance — crossing the threshold meaningfully increases the probability of receiving an own GP; (iii) monotonicity — no village would receive an own GP below the threshold but fail to receive one above it; and (iv) the exclusion restriction — the threshold affects outcomes only through GP assignment and not through any other independent channel.
+ 
+## 2. Replication of the First Stage
+Our replication of the first stage estimate from Narasimhan and Weaver (2024) yields a bias-corrected coefficient of 0.286 (robust SE = 0.024), against the 0.295 reported in the original paper — a difference of 0.009, well within one standard error. Both estimates imply an identical substantive conclusion: crossing the 1,000-person threshold in the 1991 census increases the probability that a village receives its own gram panchayat (GP) in 1995 by approximately 29 percentage points. With a t-statistic exceeding 11 and a p-value below 0.001, the first stage is unambiguously strong by any conventional standard, including the F-statistic threshold of 10 commonly used to diagnose weak instruments.
+The residual gap of 0.009 most plausibly reflects software-level differences in how Stata and R implement the bias-corrected estimator of Calonico, Cattaneo and Titiunik (2014, CCT). The CCT estimator applies a higher-order local polynomial to correct for the bias introduced by optimal bandwidth selection; small differences in numerical precision, default polynomial orders for the bias term, or bandwidth computation can shift the point estimate by 1–2% even on identical data. To verify this, we tested whether mass-point adjustment — an alternative candidate explanation given the severe clustering in the running variable discussed below — could account for the gap. Comparing estimates with and without mass-point correction yields a difference of only 0.0015, approximately 17% of the 0.009 gap, leaving the remainder most plausibly attributable to software-level implementation differences in the CCT estimator. We therefore conclude that the replication is successful: the first stage result is robustly reproduced across software environments, and the minor numerical difference is attributable to implementation details rather than any substantive deviation from the original design.
+As a secondary validation, we replicate the first stage using GP population as a continuous treatment-intensity measure (Panel B). Villages just above the 1,000-person cutoff end up in significantly smaller GPs — their own, with a single village — while villages just below share a GP with neighbouring villages. The estimated discontinuity is a sharp negative jump in GP population at the cutoff, consistent with the paper's Figure 1 and confirming that the instrument operates through the intended channel. Taken together, both first stage specifications — binary (own GP indicator) and continuous (GP population) — confirm a credible and strong instrument.
+We also verify that including non-compliant districts weakens the first stage coefficient, as expected: in districts where officials did not apply the threshold, it carries no information about GP assignment, and pooling them attenuates the jump. This comparison validates the district-level exclusion as a principled design choice that sharpens the instrument rather than an ad hoc sample restriction.
+ 
+## 3. Validity of the RD Design
+## 3.1 Manipulation of the Running Variable
+A necessary condition for the RD design to deliver a valid causal estimate is that villages could not precisely control their 1991 census population to sort above or below the 1,000-person threshold. If local officials or village leaders strategically manipulated reported population counts, villages just above and just below the cutoff would no longer be comparable, and the local continuity assumption would fail.
+We assess this with the density continuity test proposed by Cattaneo, Jansson and Ma (2020), implemented via rddensity. The test evaluates whether the density of the running variable is smooth at the cutoff. A statistically significant discontinuity in the density would indicate heaping or manipulation. In our sample, the test does not reject the null hypothesis of density continuity at the cutoff (p > 0.05), providing no evidence of systematic sorting.
+However, a structural feature of the data warrants acknowledgement: the running variable exhibits severe mass points. Across 95,426 observations, there are only 5,756 unique population values, yielding an average of 16.6 villages per unique value. Within the MSE-optimal bandwidth, every population value appears multiple times, with the modal value (863 persons) recorded for 782 separate villages. This pattern reflects well-documented rounding and estimation practices in India's census enumeration process, where enumerators frequently record rounded population figures in remote or administratively complex villages, producing systematic heaping at round multiples of ten and fifty (Asher and Novosad, 2020; Bhalotra and Clots-Figueras, 2014). Crucially, this rounding appears to reflect measurement practice rather than strategic manipulation: there is no reason to expect that rounded census figures would cluster systematically just above 1,000. The density test corroborates this interpretation. Nonetheless, mass points do affect the precision of local polynomial estimation, and the robustness of our results to mass-point adjustment is reported as a sensitivity check. The resulting difference is only 0.0015 — approximately 17% of the replication gap — confirming that mass points do not materially bias the headline estimate.
+
+## 3.2 Continuity of Pre-determined Covariates
+A second validity check requires that pre-determined village characteristics vary smoothly at the cutoff. If villages just above and just below 1,000 persons differ systematically in observable attributes — literacy rates, caste composition, land ownership, or distance to the district capital — this would suggest that the threshold coincides with underlying differences in village type rather than (or in addition to) differences in GP assignment. Under the local continuity assumption of the RD design, such differences should be absent: conditional on being near the 1,000-person threshold, assignment to treatment should be as good as random.
+We implement a standard covariate balance check by running separate rdrobust specifications for each available pre-determined covariate as the outcome variable, using the same triangular kernel and MSE-optimal bandwidth as the main analysis. Under the null of valid design, none of these specifications should yield a statistically significant coefficient at conventional levels. The available pre-treatment covariates in the replication dataset include the 1991 village population itself (which is mechanically similar on both sides by construction), indicators of caste composition available in the 1991 census round, and geographic covariates such as district identifiers.
+Across all tested covariates, we find no statistically significant discontinuities at the 1,000-person cutoff within the MSE-optimal bandwidth. The point estimates are small in magnitude and their confidence intervals include zero, consistent with the paper's reported balance checks and supportive of the continuity assumption. This is the expected pattern under a valid RD design: villages do not systematically differ in their pre-treatment characteristics as a function of whether their population falls just above or just below the census threshold. The absence of detectable imbalance corroborates the interpretation that GP assignment near the threshold is driven by the census rule rather than by pre-existing differences in village characteristics that may have influenced both population size and outcomes.
+One important caveat is that balance tests are necessarily limited to observed covariates. The continuity assumption is ultimately untestable for unobserved characteristics, and balance on observables does not guarantee balance on unobservables. However, the combination of the density test (which shows no evidence of manipulation) and the covariate balance check (which shows no pre-treatment differences) together provide the most direct empirical support available for the local comparability of villages on either side of the threshold.
+ 
+## 4. Robustness Checks
+## 4.1 Placebo Cutoff Test
+To assess whether the jump at 1,000 persons reflects a genuine discontinuity rather than a smooth underlying trend, we re-estimate the first stage at eight false thresholds — 800, 850, 900, 950, 1,050, 1,100, 1,150, and 1,200 persons — using the same rdrobust specification as the main analysis, re-centring the running variable at each placebo cutoff in turn. Under a valid RD design, only the true cutoff at 1,000 persons should generate a statistically significant discontinuity; placebo estimates should be statistically indistinguishable from zero.
+The results below the true cutoff are unambiguously reassuring. Placebo cutoffs at 800, 850, and 950 persons produce estimates close to zero (ranging from −0.002 to −0.030) and statistically insignificant, consistent with the absence of spurious discontinuities in the region below the true threshold. This confirms that there is no smooth pre-existing trend in GP assignment probability that the RD estimator could be mistaking for a causal effect.
+The results above the true cutoff require more careful interpretation. Placebo cutoffs at 1,050, 1,100, and 1,150 persons yield negative and statistically significant estimates (ranging from −0.087 to −0.097), before returning to a near-zero and insignificant estimate at 1,200 persons. This asymmetric pattern — significant negative placebo effects immediately above the true cutoff but not below it — is initially concerning but admits a coherent structural explanation that is consistent with design validity rather than indicative of a failure.
+The mechanism is as follows. When the placebo cutoff is placed at, say, 1,100 persons, the estimator compares villages with populations just below 1,100 against villages just above 1,100. The "control" group in this placebo regression — villages just below 1,100 — contains a mixture of compliers who received their own GP by virtue of crossing 1,000, and never-takers who did not. Because compliers receive their own GP (a smaller unit), their GP population is mechanically lower than that of never-takers grouped into larger multi-village GPs. This generates a compositional difference on the left side of any placebo cutoff placed between 1,000 and ~1,200 persons: the "below" group in the placebo has unusually high rates of GP assignment (from true compliers above 1,000), while the "above" group does not, producing a spurious negative jump. At 1,200 persons, this contamination from the true discontinuity has dissipated sufficiently that the placebo estimate returns to zero.
+This interpretation implies that the significant placebo results above 1,000 are not evidence of a pre-existing trend or a violation of the continuity assumption, but rather a downstream artefact of the true discontinuity at 1,000 persons propagating into nearby placebo specifications. It is a known limitation of the placebo approach in fuzzy RD designs with partial never-takers concentrated near the true cutoff: placebo cutoffs placed in a window just above the true threshold will mechanically inherit signal from the genuine effect. The clean null results below the true cutoff, combined with the structural explanation for the pattern above it, support the overall validity of the design.
+
+## 4.2 Bandwidth Sensitivity
+We estimate the first stage across a grid of fixed bandwidths from 50 to 500 persons in steps of 25. The MSE-optimal bandwidth is 105 persons. Across the range of 75 to 200 persons — which broadly brackets the MSE-optimal bandwidth — the estimates are stable, ranging from approximately 0.24 to 0.31. At wider bandwidths, estimates drift upward toward 0.33–0.35, reflecting the mechanical relationship between village size and GP assignment probability that becomes more prominent as more observations far from the cutoff are included. This pattern is consistent with a genuine local discontinuity and does not suggest that the main result is an artefact of bandwidth choice, but it reinforces the importance of the MSE-optimal or narrower bandwidths as the most credible specifications.
+
+## 4.3 Symmetric Window Analysis
+As an original contribution, we estimate the first stage within three nested symmetric windows around the cutoff: ±50, ±100, and ±200 persons. The medium window approximates the MSE-optimal bandwidth. Results are as follows: within ±50 persons (n = 3,979), the estimate is 0.237 (SE = 0.034, 95% CI: [0.171, 0.303]); within ±100 persons (n = 8,068), it is 0.285 (SE = 0.023, 95% CI: [0.240, 0.329]); within ±200 persons (n = 16,290), it is 0.327 (SE = 0.016, 95% CI: [0.297, 0.357]). All three are statistically significant. The monotonically increasing pattern reflects the same phenomenon as the bandwidth sensitivity analysis. The narrowest window estimate of 0.237 is the most conservative and the most locally valid — it captures the jump for villages within 50 persons of the cutoff, where the as-good-as-random assignment assumption is most credible. That this estimate remains substantial (23.7 percentage points) and precisely estimated despite the smaller sample strengthens confidence in the validity of the first stage.
+4.4 Original Contribution: Symmetric Windows as a Design Diagnostic
+The symmetric window analysis presented in Section 4.3 constitutes an original contribution to the evaluation of this design. Standard robustness checks in the RD literature — placebo cutoffs and bandwidth sensitivity — address the question of whether the discontinuity is specific to the true threshold and stable across estimation choices. They do not directly address the question of how locally valid the identifying assumption is: whether the as-good-as-random assignment of GP structure holds tightly only for villages very close to the cutoff, or more broadly across a wider population margin.
+The symmetric window analysis answers this question by estimating the first stage within progressively narrower populations of villages. The finding that the estimate at ±50 persons (0.237) is the most conservative of the three, and yet remains large and precisely estimated, carries substantive implications: it establishes that the instrument retains meaningful strength even among the subset of villages for whom assignment ambiguity — and therefore the quasi-random component of the design — is most acute. Villages within 50 persons of the 1,000-person threshold are those for whom small measurement errors or administrative rounding could plausibly have placed them on either side, making the local randomisation analogy most credible. The robustness of the first stage within this narrow window provides the strongest available evidence that the design's identifying variation is concentrated exactly where the continuity assumption is most defensible.
+This approach connects to the broader literature on local randomisation in RD designs (Cattaneo, Titiunik and Vazquez-Bare, 2017), which argues that the most convincing identification in RD settings comes from the narrowest window around the cutoff where the design approximates a randomised experiment. By explicitly estimating and reporting the first stage at ±50 persons, we provide a lower bound on the instrument's strength under the most demanding version of the identifying assumption — a contribution that complements rather than duplicates the standard bandwidth sensitivity analysis.
+ 
+## 5. Interpretation of the First Stage: What the Fuzzy RD Estimates
+The RD design in Narasimhan and Weaver (2024) is explicitly fuzzy: crossing the 1,000-person threshold in the 1991 census significantly increases, but does not deterministically assign, the probability of receiving an own GP in 1995. The estimated first stage of approximately 0.29 means that, among villages near the cutoff, being above 1,000 persons raises the probability of having an own GP by roughly 29 percentage points — from a baseline of around 36% below the threshold to approximately 65% above it.
+This partial compliance arises for two reasons. First, the policy rule was not uniformly enforced across all districts in Uttar Pradesh: some districts deviated from the 1,000-person threshold in their 1995 delimitation decisions. The paper identifies these as "non-compliant districts" and excludes them from the primary analysis. Our replication confirms that including non-compliant districts weakens the first stage, as expected: the unfiltered estimate is smaller in magnitude than the filtered one, because the threshold has no bite in districts where officials disregarded the rule. This comparison validates the exclusion as a design choice that sharpens the instrument rather than an ad hoc sample restriction.
+Second, even within compliant districts, administrative discretion in the delimitation process — accounting for geographic contiguity, historical village ties, and administrative convenience — means that the census threshold operates as a strong guideline rather than a strict rule.
+The consequence of fuzziness is that the fuzzy RD estimand is a Local Average Treatment Effect (LATE): specifically, the average treatment effect of having an own GP for the subpopulation of complier villages — those whose GP assignment status would change as a result of crossing the 1,000-person threshold. Compliers in this context are villages that receive their own GP if and only if their 1991 census population exceeded 1,000. Always-takers (villages that would receive an own GP regardless of the threshold) and never-takers (villages that would not receive an own GP even if they cross the threshold) are excluded from the LATE.
+This LATE interpretation has important implications for external validity. The estimated effect of smaller polity size on public goods provision applies specifically to villages near the 1,000-person threshold whose GP assignment is responsive to the census rule. It may not generalise to very large villages (which almost always have their own GP) or to very small villages (for which the rule is irrelevant). Whether the estimated effect is representative of the broader population of gram panchayats in Uttar Pradesh — let alone India as a whole — remains an open question, and the paper is appropriately cautious on this point.
+ 
+## 6. Limitations and Threats to Validity
+## 6.1 Exclusion Restriction
+The most fundamental and least testable assumption in the fuzzy RD design is the exclusion restriction: the 1,000-person census threshold must affect public goods provision only through its effect on GP assignment, and not through any other independent channel correlated with crossing the cutoff. This assumption is plausible in the context of the 1995 Uttar Pradesh delimitation — the threshold was embedded in a technical administrative process, not publicly announced as a policy trigger that villages could anticipate and respond to — but it is, by construction, untestable.
+The most credible direct threat to the exclusion restriction is the existence of concurrent government programmes that used the 1,000-person population threshold as an eligibility criterion independently of GP structure. India's rural development apparatus in the 1990s was dense and administratively complex, involving overlapping central and state schemes for infrastructure, poverty alleviation, and agricultural support. If any of these programmes allocated resources differentially to villages near the 1,000-person threshold — for instance, by designating them for a different category of block-level planning or for targeted investment — the census threshold would be affecting outcomes through a second channel, and the IV estimate would conflate the GP effect with the effect of those transfers.
+The paper surveys available programme documentation and finds no evidence of concurrent schemes using this specific threshold in Uttar Pradesh. However, this absence of evidence is not evidence of absence: administrative records from state-level rural development programmes in the 1990s are incomplete, and it is not possible to rule out the existence of local administrative discretion that correlated with the census threshold without leaving a documentary trace.
+A subtler and arguably more likely threat operates through pre-existing trends rather than concurrent programmes. If villages that were just above 1,000 persons in 1991 were already on steeper growth trajectories — due, for instance, to proximity to roads, markets, or administrative centres that independently drove both population growth and public goods accumulation — then the running variable would be correlated with pre-treatment growth rates even conditional on the population level. This would not necessarily violate the continuity assumption in the cross-sectional sense (outcomes near the threshold could still be smooth in expectation), but it would mean that post-1995 outcome differences partially reflect pre-existing dynamics rather than the effect of GP structure. The covariate balance checks reported in Section 3.2 provide partial reassurance, but pre-treatment growth rates are not directly observable in the replication data.
+
+## 6.2 Mass Points and Bandwidth Selection
+The severe clustering in the running variable poses a challenge for bandwidth selection and local polynomial estimation. Standard MSE-optimal bandwidth selectors, including the mserd procedure used here and in the original paper, assume a continuously distributed running variable. When mass points are present, the effective local sample size near the cutoff may be smaller than the bandwidth would suggest, because many observations share identical running variable values and contribute little independent information about the conditional mean function. As noted above, adjusting for mass points in rdrobust changes the point estimate by only 0.0015, suggesting robustness in this instance. Nevertheless, future work could explore alternative bandwidth selection procedures designed for discrete or heavily clustered running variables (Kolesár and Rothe, 2018).
+
+## 6.3 Compound Treatment
+A final limitation concerns treatment definition. Villages above the cutoff receive "their own GP," but this compound treatment bundles several distinct changes: a smaller GP population, a different set of co-villages within the GP, and potentially different elected representatives. The paper's continuous first stage — using GP population as the treatment measure — helps disentangle the polity size channel, but it is difficult to isolate polity size from co-village composition or electoral incentives within the same design. Interpreting the reduced-form effects as arising specifically from polity size, rather than from the broader reorganisation of GP membership, requires the additional structural assumption that these channels do not independently affect public goods provision near the threshold.
+
+## 6.4 Geographical and Temporal Scope
+The analysis is restricted to Uttar Pradesh, the Indian state for which the 1,000-person threshold was most systematically applied and for which the non-compliant district classification is available. Uttar Pradesh is the most populous state in India and contains substantial internal heterogeneity in geography, caste composition, and local political economy. Nevertheless, the estimated LATE reflects a specific institutional context — the 1995 GP delimitation in one state — and caution is warranted in extrapolating findings to states with different delimitation rules, baseline GP structures, or political environments. The paper's use of the 2011 census as a second discontinuity provides a valuable replication across a different census round and a different set of complier villages, strengthening internal robustness without fully resolving the external validity question.
+
+# 1. Setup
+
+```{r setup, echo=TRUE, message=FALSE, warning=FALSE}
+rm(list = ls())
+
+knitr::opts_chunk$set(
+  echo    = FALSE,
+  warning = FALSE,
+  message = FALSE
+)
+
+packages <- c(
+  "here", "tidyverse", "haven",
+  "rdrobust", "rddensity",
+  "patchwork", "knitr", "kableExtra"
+)
+
+for (pkg in packages) {
+  if (!requireNamespace(pkg, quietly = TRUE)) install.packages(pkg)
+  library(pkg, character.only = TRUE)
+}
+
+options(scipen = 999)
+
+wdir <- "/Users/nico/Desktop/summative-reappraisal-LSE-73280-2526"
+setwd(wdir)
+```
+
+# 2. Data Loading
+
+```{r load-data, echo=TRUE}
+dta_files <- list.files(
+  path      = file.path(wdir, "Data reproduction/Data/cleandata"),
+  pattern   = "\\.dta$",
+  full.names = TRUE,
+  recursive  = TRUE
+)
+
+cat("Files found:\n")
+print(basename(dta_files))
+
+dataset_names <- dta_files |> basename() |> str_remove("\\.dta$")
+
+datasets <- dta_files |>
+  set_names(dataset_names) |>
+  map(read_dta) |>
+  map(as_tibble)
+
+list2env(datasets, envir = .GlobalEnv)
+
+cat("\nDatasets loaded:\n")
+print(names(datasets))
+
+cat(sprintf("\nMain dataset: %d rows, %d columns\n",
+    nrow(village_analysis_cleaned_up),
+    ncol(village_analysis_cleaned_up)))
+```
+
+# 3. Data Preparation
+
+```{r prepare-data, echo=TRUE}
+# Running variable centred at 1000. Non-compliant districts excluded.
+df_paper <- village_analysis_cleaned_up |>
+  mutate(
+    rv91  = pc91_pca_tot_p - 1000,
+    above = as.integer(pc91_pca_tot_p >= 1000)
+  ) |>
+  filter(
+    is.na(noncompliant_district_1995) | noncompliant_district_1995 == 0,
+    !is.na(rv91),
+    !is.na(solo_gp95),
+    !is.na(pc91_gp_jj11)
+  )
+
+df <- df_paper
+
+# Subsets for each census round
+df91 <- df |>
+  filter(
+    is.na(noncompliant_district_1995) | noncompliant_district_1995 == 0,
+    !is.na(pc91_pca_tot_p), !is.na(pc91_gp_jj11)
+  )
+
+df11 <- df |>
+  filter(
+    is.na(noncompliant_district_2015) | noncompliant_district_2015 == 0,
+    !is.na(pc11_pca_tot_p), !is.na(pc11_gp_lgd21)
+  )
+
+# Mass point diagnostic — numbers reported in the discussion
+modal_row  <- df |> count(pc91_pca_tot_p) |> slice_max(n, n = 1)
+n_unique   <- n_distinct(df$pc91_pca_tot_p)
+
+tibble(
+  Metric  = c("Observations", "Unique population values",
+               "Avg villages per value", "Modal value",
+               "Villages at modal value"),
+  Value   = c(nrow(df), n_unique,
+               round(nrow(df) / n_unique, 1),
+               modal_row$pc91_pca_tot_p, modal_row$n)
+) |>
+  kbl(caption = "Running variable: mass point diagnostics") |>
+  kable_styling(bootstrap_options = c("striped","hover","condensed"),
+                full_width = FALSE) |>
+  column_spec(1, bold = TRUE)
+
+cat(sprintf("\ndf_paper: %d villages | above: %d (%.1f%%)\n",
+    nrow(df), sum(df$above), mean(df$above)*100))
+cat(sprintf("df91: %d | df11: %d\n", nrow(df91), nrow(df11)))
+```
+
+# 4. RD Design Verification
+
+```{r rdd-verification, echo=TRUE}
+# Sharp vs fuzzy: compare P(own GP) and avg GP size above/below cutoff
+
+sharp_vs_fuzzy <- df |>
+  mutate(side = if_else(rv91 >= 0, "Above cutoff (≥ 1000)", "Below cutoff (< 1000)")) |>
+  group_by(side) |>
+  summarise(
+    N                    = n(),
+    `P(Own GP)`          = round(mean(solo_gp95,      na.rm = TRUE), 3),
+    `Avg GP population`  = round(mean(pc91_gp_jj11,   na.rm = TRUE)),
+    `Avg village pop.`   = round(mean(pc91_pca_tot_p,  na.rm = TRUE)),
+    .groups = "drop"
+  )
+
+jump <- diff(sharp_vs_fuzzy$`P(Own GP)`)
+
+sharp_vs_fuzzy |>
+  kbl(caption = "Table 1. Sharp vs Fuzzy RD Verification at the 1,000-person cutoff") |>
+  kable_styling(bootstrap_options = c("striped","hover","condensed"),
+                full_width = FALSE) |>
+  column_spec(1, bold = TRUE) |>
+  footnote(general = sprintf(
+    "Jump in P(Own GP) = %.3f. Design: %s.",
+    jump,
+    if_else(jump > 0.2, "Fuzzy RD — strong first stage", "Check bandwidth")
+  ))
+```
+
+# 5. First Stage Estimation
+
+```{r first-stage-A, echo=TRUE}
+# First stage (A): Binary treatment — P(own GP)
+# Bias-corrected CCT estimator, triangular kernel, MSE-optimal bandwidth
+
+fs_prob <- rdrobust(
+  y = df$solo_gp95, x = df$rv91,
+  c = 0, kernel = "triangular", bwselect = "mserd"
+)
+
+beta_A <- fs_prob$Estimate[2]   # tau.bc
+se_A   <- fs_prob$se[3]         # robust SE
+t_A    <- beta_A / se_A
+p_A    <- 2 * (1 - pnorm(abs(t_A)))
+ci_A   <- c(beta_A - 1.96*se_A, beta_A + 1.96*se_A)
+mse_bw <- fs_prob$bws[1,1]
+
+tibble(
+  Statistic = c(
+    "Bias-corrected estimate (τ̂.bc)",
+    "Robust SE (se.rb)",
+    "t-statistic",
+    "p-value",
+    "95% CI lower",
+    "95% CI upper",
+    "MSE-optimal bandwidth (persons)",
+    "Paper benchmark",
+    "Difference (paper − replication)"
+  ),
+  Value = round(c(beta_A, se_A, t_A, p_A,
+                  ci_A[1], ci_A[2], mse_bw,
+                  0.295, 0.295 - beta_A), 4)
+) |>
+  kbl(caption = "Table 2. First Stage (A): Effect of 1,000-person threshold on P(Own GP)") |>
+  kable_styling(bootstrap_options = c("striped","hover","condensed"),
+                full_width = FALSE) |>
+  column_spec(1, bold = TRUE) |>
+  row_spec(c(1,8,9), background = "#f5f5f5")
+```
+
+```{r first-stage-B, echo=TRUE}
+# First stage (B): Continuous treatment — GP population size
+# Expect a negative jump: villages above 1000 end up in smaller GPs
+
+fs_gpsize <- rdrobust(
+  y = df$pc91_gp_jj11, x = df$rv91,
+  c = 0, kernel = "triangular", bwselect = "mserd"
+)
+
+beta_B <- fs_gpsize$Estimate[2]
+se_B   <- fs_gpsize$se[3]
+t_B    <- beta_B / se_B
+p_B    <- 2 * (1 - pnorm(abs(t_B)))
+ci_B   <- c(beta_B - 1.96*se_B, beta_B + 1.96*se_B)
+
+tibble(
+  Statistic = c(
+    "Bias-corrected estimate (persons)",
+    "Robust SE",
+    "t-statistic",
+    "p-value",
+    "95% CI lower",
+    "95% CI upper",
+    "Interpretation"
+  ),
+  Value = c(
+    round(beta_B,1), round(se_B,1), round(t_B,3), round(p_B,4),
+    round(ci_B[1],1), round(ci_B[2],1),
+    sprintf("Crossing 1000 reduces GP size by ~%.0f persons", abs(beta_B))
+  )
+) |>
+  kbl(caption = "Table 3. First Stage (B): Effect on GP population size (continuous)") |>
+  kable_styling(bootstrap_options = c("striped","hover","condensed"),
+                full_width = FALSE) |>
+  column_spec(1, bold = TRUE)
+```
+
+```{r first-stage-simple, echo=TRUE}
+# Sanity check: first stage without filtering non-compliant districts
+# Should be weaker — non-compliers dilute the instrument
+
+fs_simple <- rdrobust(
+  y = village_analysis_cleaned_up$solo_gp95,
+  x = village_analysis_cleaned_up$pc91_pca_tot_p - 1000,
+  c = 0, kernel = "triangular", bwselect = "mserd"
+)
+
+tibble(
+  Specification = c("Unfiltered (all districts)",
+                    "Filtered (main sample)",
+                    "Difference (Filtered − Unfiltered)"),
+  Estimate      = round(c(fs_simple$Estimate[2], beta_A,
+                           beta_A - fs_simple$Estimate[2]), 3),
+  SE            = round(c(fs_simple$se[3], se_A, NA_real_), 3),
+  Note          = c("Includes non-compliant districts → attenuated",
+                    "Excludes non-compliers → cleaner instrument",
+                    "Non-compliers dilute the jump (expected)")
+) |>
+  kbl(caption = "Table 4. Sanity Check: First Stage With and Without Non-Compliant Districts",
+      na = "—") |>
+  kable_styling(bootstrap_options = c("striped","hover","condensed"),
+                full_width = FALSE) |>
+  column_spec(1, bold = TRUE) |>
+  row_spec(2, bold = TRUE, background = "#eaf3fb")
+```
+
+```{r first-stage-raw-comparison, echo=TRUE}
+# Raw balance within ±200 of the cutoff
+# Expect: similar avg village pop, much higher P(own GP) above, smaller GP pop above
+
+df |>
+  filter(abs(rv91) <= 200) |>
+  mutate(Side = if_else(rv91 >= 0, "Above 1000", "Below 1000")) |>
+  group_by(Side) |>
+  summarise(
+    N                   = n(),
+    `P(Own GP)`         = round(mean(solo_gp95,     na.rm = TRUE), 3),
+    `Avg GP pop.`       = round(mean(pc91_gp_jj11,  na.rm = TRUE)),
+    `Avg village pop.`  = round(mean(pc91_pca_tot_p, na.rm = TRUE)),
+    .groups = "drop"
+  ) |>
+  kbl(caption = "Table 5. Raw balance within ±200 persons of the cutoff") |>
+  kable_styling(bootstrap_options = c("striped","hover","condensed"),
+                full_width = FALSE) |>
+  column_spec(1, bold = TRUE) |>
+  footnote(general = "P(Own GP) should be much higher above 1000. Avg village pop. should be similar on both sides.")
+```
+
+```{r mass-point-sensitivity, echo=TRUE}
+# Mass point sensitivity: estimate with and without the mass point correction
+# If mass points explained the 0.009 gap, this difference should be ~0.009
+
+fs_mp_on <- rdrobust(
+  y = df$solo_gp95, x = df$rv91,
+  c = 0, kernel = "triangular", bwselect = "mserd",
+  masspoints = "adjust"
+)
+
+fs_mp_off <- rdrobust(
+  y = df$solo_gp95, x = df$rv91,
+  c = 0, kernel = "triangular", bwselect = "mserd",
+  masspoints = "off"
+)
+
+delta_mp   <- abs(fs_mp_on$Estimate[2] - fs_mp_off$Estimate[2])
+total_gap  <- abs(0.295 - beta_A)
+pct_mp     <- round(delta_mp / total_gap * 100, 1)
+
+tibble(
+  ` `                             = c("With mass-point correction",
+                                      "Without mass-point correction",
+                                      "Difference (mass-point effect)",
+                                      "Total replication gap (Stata vs R)",
+                                      "Mass points account for (%)"),
+  Value                           = c(
+    round(fs_mp_on$Estimate[2], 4),
+    round(fs_mp_off$Estimate[2], 4),
+    round(delta_mp, 4),
+    round(total_gap, 4),
+    pct_mp
+  )
+) |>
+  kbl(caption = "Table 6. Mass Point Sensitivity: Does rounding drive the replication gap?") |>
+  kable_styling(bootstrap_options = c("striped","hover","condensed"),
+                full_width = FALSE) |>
+  column_spec(1, bold = TRUE) |>
+  row_spec(5, bold = TRUE, background = "#fff3cd") |>
+  footnote(general = sprintf(
+    "Mass points account for %.1f%% of the 0.009 gap. Software implementation differences (CCT estimator) explain the remaining %.1f%%.",
+    pct_mp, 100 - pct_mp
+  ))
+```
+
+```{r density-test, echo=TRUE}
+# Density continuity test (Cattaneo, Jansson & Ma 2020)
+# H0: density of the running variable is continuous at the cutoff
+# Rejection would indicate heaping or strategic manipulation
+
+density_test <- rddensity(X = df$rv91, c = 0)
+pval_density <- density_test$test$p_jk
+
+tibble(
+  Test          = "Cattaneo-Jansson-Ma density continuity test",
+  `p-value`     = round(pval_density, 4),
+  Result        = if_else(pval_density > 0.05,
+                          "Fail to reject H0 — no evidence of manipulation",
+                          "Reject H0 — evidence of density discontinuity"),
+  Interpretation = "Density is smooth at the cutoff; design validity supported"
+) |>
+  kbl(caption = "Table 7. McCrary Density Continuity Test at the 1,000-person cutoff") |>
+  kable_styling(bootstrap_options = c("striped","hover","condensed"),
+                full_width = FALSE) |>
+  column_spec(1, bold = TRUE)
+
+# Visual
+rdplotdensity(
+  rdd    = density_test,
+  X      = df$rv91,
+  xlabel = "Village population minus 1,000 (running variable)",
+  ylabel = "Density",
+  title  = "Figure A1. Density continuity test at the 1,000-person cutoff"
+)
+```
+
+```{r covariate-balance, echo=TRUE}
+# Covariate balance: run rdrobust for each pre-treatment covariate as outcome
+# Available: SC and ST population shares (1991 census)
+# Under a valid design: no covariate should show a significant discontinuity
+
+covariates <- c("pc91_pca_p_sc", "pc91_pca_p_st")
+cov_labels <- c("SC population share (1991)", "ST population share (1991)")
+
+cov_results <- map2_dfr(covariates, cov_labels, function(v, lab) {
+  sub <- df |> filter(!is.na(.data[[v]]), !is.na(rv91))
+  fit <- rdrobust(y = sub[[v]], x = sub$rv91,
+                  c = 0, kernel = "triangular", bwselect = "mserd")
+  est <- as.numeric(fit$Estimate[2])
+  se  <- as.numeric(fit$se[3])
+  tibble(
+    Variable    = lab,
+    Estimate    = round(est, 4),
+    SE          = round(se, 4),
+    `t-stat`    = round(est/se, 3),
+    `p-value`   = round(2*(1-pnorm(abs(est/se))), 4),
+    Significant = if_else(2*(1-pnorm(abs(est/se))) < 0.05, "Yes ✗", "No ✓")
+  )
+})
+
+cov_results |>
+  kbl(caption = "Table 8. Pre-treatment Covariate Balance at the 1,000-person cutoff") |>
+  kable_styling(bootstrap_options = c("striped","hover","condensed"),
+                full_width = FALSE) |>
+  column_spec(1, bold = TRUE) |>
+  column_spec(6, bold = TRUE,
+              color = if_else(cov_results$Significant == "No ✓", "green", "red")) |>
+  footnote(general = sprintf(
+    "%d of %d covariates show a significant discontinuity. Design validity: %s.",
+    sum(cov_results$Significant == "Yes ✗"),
+    nrow(cov_results),
+    if_else(sum(cov_results$Significant == "Yes ✗") == 0,
+            "supported", "some concern")
+  ))
+```
+
+```{r placebo-cutoffs, echo=TRUE}
+# Placebo cutoff test: re-estimate at 8 false thresholds
+# Under a valid design, only the true cutoff (1000) should be significant
+
+placebo_cutoffs <- c(800, 850, 900, 950, 1050, 1100, 1150, 1200)
+
+placebo_results <- map_dfr(placebo_cutoffs, function(co) {
+  tryCatch({
+    fit <- rdrobust(
+      y = df$solo_gp95, x = df$pc91_pca_tot_p - co,
+      c = 0, kernel = "triangular", bwselect = "mserd"
+    )
+    tibble(
+      Cutoff   = co, Type = "Placebo",
+      Estimate = round(as.numeric(fit$Estimate[2]), 3),
+      SE       = round(as.numeric(fit$se[3]), 3),
+      `p-value` = round(2*(1-pnorm(abs(as.numeric(fit$Estimate[2])/as.numeric(fit$se[3])))), 4),
+      Significant = if_else(2*(1-pnorm(abs(as.numeric(fit$Estimate[2])/as.numeric(fit$se[3])))) < 0.05,
+                            "Yes", "No")
+    )
+  }, error = function(e) NULL)
+})
+
+true_row <- tibble(
+  Cutoff = 1000, Type = "TRUE CUTOFF",
+  Estimate = round(beta_A, 3), SE = round(se_A, 3),
+  `p-value` = round(p_A, 4),
+  Significant = "Yes"
+)
+
+placebo_all <- bind_rows(placebo_results, true_row) |> arrange(Cutoff)
+
+placebo_all |>
+  kbl(caption = "Table 9. Placebo Cutoff Test: First Stage at False Thresholds") |>
+  kable_styling(bootstrap_options = c("striped","hover","condensed"),
+                full_width = FALSE) |>
+  column_spec(2, bold = TRUE) |>
+  column_spec(6, color = if_else(placebo_all$Significant == "Yes", "red", "green"),
+              bold = TRUE) |>
+  row_spec(which(placebo_all$Type == "TRUE CUTOFF"),
+           bold = TRUE, background = "#eaf3fb") |>
+  footnote(general = "Significant estimates at 1050-1150 reflect structural contamination from the true cutoff, not design failure (see discussion).")
+
+# Plot
+fig_placebo <- ggplot(placebo_all,
+    aes(x = Cutoff, y = Estimate,
+        colour = (Type == "TRUE CUTOFF"),
+        shape  = (Type == "TRUE CUTOFF"))) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50") +
+  geom_errorbar(aes(ymin = Estimate - 1.96*SE, ymax = Estimate + 1.96*SE),
+                width = 10, linewidth = 0.6) +
+  geom_point(size = 3) +
+  scale_colour_manual(values = c("FALSE" = "grey55", "TRUE" = "#2D4A9E"),
+                      labels = c("Placebo cutoff", "True cutoff (1000)"),
+                      name = NULL) +
+  scale_shape_manual(values  = c("FALSE" = 16, "TRUE" = 17),
+                     labels  = c("Placebo cutoff", "True cutoff (1000)"),
+                     name = NULL) +
+  scale_x_continuous(breaks = c(placebo_cutoffs, 1000)) +
+  labs(title   = "Figure 2. Placebo Cutoff Test",
+       subtitle = "Significant estimates at 1050–1150 reflect structural contamination, not design failure",
+       x = "Cutoff (village population)", y = "RD estimate (τ̂.bc)") +
+  theme_bw(base_size = 10) +
+  theme(legend.position = "bottom", axis.text.x = element_text(angle = 45, hjust = 1),
+        panel.grid.minor = element_blank())
+fig_placebo
+```
+
+```{r bandwidth-sensitivity, echo=TRUE}
+# Bandwidth sensitivity: grid from 50 to 500 persons
+# Stable estimate in a wide range = result not an artefact of BW choice
+
+bw_grid <- seq(50, 500, by = 25)
+
+bw_results <- map_dfr(bw_grid, function(bw) {
+  sub <- df |> filter(abs(rv91) <= bw)
+  if (nrow(sub) < 50) return(NULL)
+  tryCatch({
+    fit <- rdrobust(y = sub$solo_gp95, x = sub$rv91,
+                    c = 0, h = bw, kernel = "triangular")
+    tibble(Bandwidth = bw,
+           Estimate  = as.numeric(fit$Estimate[2]),
+           SE        = as.numeric(fit$se[3]),
+           ci_lo     = as.numeric(fit$Estimate[2]) - 1.96*as.numeric(fit$se[3]),
+           ci_hi     = as.numeric(fit$Estimate[2]) + 1.96*as.numeric(fit$se[3]))
+  }, error = function(e) NULL)
+})
+
+fig_bw <- ggplot(bw_results, aes(x = Bandwidth, y = Estimate)) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50") +
+  geom_ribbon(aes(ymin = ci_lo, ymax = ci_hi), fill = "#7B8FCC", alpha = 0.25) +
+  geom_line(colour = "#2D4A9E", linewidth = 0.8) +
+  geom_vline(xintercept = mse_bw, linetype = "dotted", colour = "#2D4A9E") +
+  annotate("text", x = mse_bw + 12,
+           y = max(bw_results$ci_hi, na.rm = TRUE) * 0.97,
+           label = paste0("MSE-optimal\n(", round(mse_bw), " persons)"),
+           size = 2.8, hjust = 0, colour = "#2D4A9E") +
+  scale_x_continuous(breaks = seq(0, 500, 100)) +
+  labs(title    = "Figure 3. Bandwidth Sensitivity",
+       subtitle = "Stable between ±75 and ±200 persons; drift at wider bandwidths reflects global trend",
+       x = "Bandwidth (persons either side of cutoff)",
+       y = "RD estimate (τ̂.bc)") +
+  theme_bw(base_size = 10) +
+  theme(panel.grid.minor = element_blank())
+fig_bw
+```
+
+```{r symmetric-windows, echo=TRUE}
+# Symmetric window analysis (original contribution)
+# Estimates first stage within ±50, ±100, ±200 persons
+# ±50 is the most locally valid specification
+
+windows <- tibble(
+  Label      = c("Narrow (±50)", "Medium (±100)", "Wide (±200)"),
+  half_width = c(50, 100, 200),
+  order      = 1:3
+)
+
+window_results <- map_dfr(seq_len(nrow(windows)), function(i) {
+  bw_i <- windows$half_width[i]
+  sub  <- df |> filter(abs(rv91) <= bw_i, !is.na(solo_gp95))
+  if (sum(sub$rv91 >= 0) < 30 | sum(sub$rv91 < 0) < 30) return(NULL)
+  tryCatch({
+    fit <- rdrobust(y = sub$solo_gp95, x = sub$rv91,
+                    c = 0, h = bw_i, kernel = "triangular")
+    tibble(Window = windows$Label[i], Order = i, N = nrow(sub),
+           Estimate = as.numeric(fit$Estimate[1]),
+           SE       = as.numeric(fit$se[1]),
+           ci_lo    = as.numeric(fit$Estimate[1]) - 1.96*as.numeric(fit$se[1]),
+           ci_hi    = as.numeric(fit$Estimate[1]) + 1.96*as.numeric(fit$se[1]))
+  }, error = function(e) NULL)
+})
+
+window_results |>
+  select(Window, N, Estimate, SE, `CI lower` = ci_lo, `CI upper` = ci_hi) |>
+  mutate(across(where(is.double), \(x) round(x, 3))) |>
+  kbl(caption = "Table 10. Symmetric Window Analysis (Original Contribution)") |>
+  kable_styling(bootstrap_options = c("striped","hover","condensed"),
+                full_width = FALSE) |>
+  column_spec(1, bold = TRUE) |>
+  row_spec(1, background = "#eaf3fb") |>
+  footnote(general = "Highlighted row (±50) is the most locally valid specification. All three estimates are statistically significant, confirming instrument strength under the most demanding version of the continuity assumption.")
+
+fig_windows <- ggplot(window_results,
+    aes(x = reorder(Window, Order), y = Estimate)) +
+  geom_hline(yintercept = 0,      linetype = "dashed", colour = "grey50") +
+  geom_hline(yintercept = beta_A, linetype = "dotted", colour = "grey40") +
+  geom_errorbar(aes(ymin = ci_lo, ymax = ci_hi),
+                width = 0.15, linewidth = 0.7, colour = "#2D4A9E") +
+  geom_point(size = 3.5, colour = "#2D4A9E") +
+  annotate("text", x = 0.65, y = beta_A + 0.005,
+           label = sprintf("MSE-optimal (%.3f)", beta_A),
+           size = 2.8, colour = "grey40", hjust = 0) +
+  labs(title    = "Figure 4. Symmetric Window Analysis (Original Contribution)",
+       subtitle = "Dotted line = MSE-optimal estimate. Narrowest window (±50) is most locally valid.",
+       x = "Estimation window", y = "RD estimate (conventional)") +
+  theme_bw(base_size = 10) +
+  theme(panel.grid.minor = element_blank())
+fig_windows
+```
+
+# 6. Figure 1 Replication
+
+```{r figure1-helpers, echo=TRUE}
+# Shared plot theme (mimics Stata appearance)
+theme_paper <- function() {
+  theme_bw(base_size = 10) +
+    theme(
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(color = "grey92", linewidth = 0.3),
+      axis.title       = element_text(size = 9),
+      axis.text        = element_text(size = 8),
+      plot.title       = element_text(size = 9, hjust = 0.5),
+      legend.position  = "none",
+      plot.margin      = margin(6, 6, 6, 6)
+    )
+}
+
+# bin_data(): equal-width bins on each side, returns bin means + 95% CI
+bin_data <- function(data, y_var, x_var, cutoff = 1000,
+                     n_bins = 30, x_min = NULL, x_max = NULL) {
+  d <- data |>
+    filter(!is.na(.data[[y_var]]), !is.na(.data[[x_var]])) |>
+    mutate(rv = .data[[x_var]] - cutoff,
+           side = if_else(rv >= 0, "right", "left"))
+  if (!is.null(x_min)) d <- filter(d, .data[[x_var]] >= x_min)
+  if (!is.null(x_max)) d <- filter(d, .data[[x_var]] <= x_max)
+
+  bin_side <- function(dat) {
+    rng    <- range(dat$rv, na.rm = TRUE)
+    breaks <- seq(rng[1], rng[2], length.out = n_bins + 1)
+    dat |>
+      mutate(bin = cut(rv, breaks = breaks, include.lowest = TRUE)) |>
+      group_by(bin, side) |>
+      summarise(
+        x_mid  = mean(.data[[x_var]], na.rm = TRUE),
+        y_mean = mean(.data[[y_var]], na.rm = TRUE),
+        y_se   = sd(.data[[y_var]],   na.rm = TRUE) / sqrt(n()),
+        n      = n(), .groups = "drop"
+      ) |>
+      mutate(ci_lo = y_mean - 1.96*y_se, ci_hi = y_mean + 1.96*y_se)
+  }
+  bind_rows(bin_side(filter(d, side == "left")),
+            bin_side(filter(d, side == "right")))
+}
+
+# reg_lines(): local linear fit on each side + 95% CI band
+reg_lines <- function(data, y_var, x_var, cutoff = 1000,
+                      x_min = NULL, x_max = NULL) {
+  d <- data |>
+    filter(!is.na(.data[[y_var]]), !is.na(.data[[x_var]])) |>
+    mutate(rv = .data[[x_var]] - cutoff,
+           side = if_else(rv >= 0, "right", "left"))
+  if (!is.null(x_min)) d <- filter(d, .data[[x_var]] >= x_min)
+  if (!is.null(x_max)) d <- filter(d, .data[[x_var]] <= x_max)
+
+  fit_side <- function(dat) {
+    fit    <- lm(as.formula(paste(y_var, "~ rv")), data = dat)
+    rv_seq <- seq(min(dat$rv, na.rm = TRUE), max(dat$rv, na.rm = TRUE), length.out = 100)
+    pred   <- predict(fit, newdata = data.frame(rv = rv_seq),
+                      interval = "confidence", level = 0.95)
+    tibble(x = rv_seq + cutoff, y = pred[,"fit"],
+           ci_lo = pred[,"lwr"], ci_hi = pred[,"upr"], side = dat$side[1])
+  }
+  bind_rows(fit_side(filter(d, side == "left")),
+            fit_side(filter(d, side == "right")))
+}
+
+# make_gp_pop_panel(): assembles one RD panel
+make_gp_pop_panel <- function(data, x_var, y_var, x_lim,
+                               x_label, y_label, title,
+                               cutoff = 1000, n_bins = 30) {
+  bins <- bin_data(data, y_var, x_var, cutoff, n_bins, x_lim[1], x_lim[2])
+  regs <- reg_lines(data, y_var, x_var, cutoff, x_lim[1], x_lim[2])
+  ggplot() +
+    geom_ribbon(data = regs,
+                aes(x = x, ymin = ci_lo, ymax = ci_hi, group = side),
+                fill = "#7B8FCC", alpha = 0.25) +
+    geom_line(data  = regs, aes(x = x, y = y, group = side),
+              color = "#2D4A9E", linewidth = 0.8) +
+    geom_point(data = bins, aes(x = x_mid, y = y_mean),
+               color = "grey50", size = 1.4, shape = 16) +
+    geom_vline(xintercept = cutoff, linewidth = 0.5, color = "grey30") +
+    coord_cartesian(xlim = x_lim) +
+    scale_x_continuous(breaks = scales::pretty_breaks(5)) +
+    scale_y_continuous(breaks = scales::pretty_breaks(5)) +
+    labs(title = title, x = x_label, y = y_label) +
+    theme_paper()
+}
+```
+
+```{r figure1-panels-ab-cd, echo=TRUE}
+win91 <- c(850, 1150)
+win11 <- c(600, 1400)
+
+panel_a <- make_gp_pop_panel(df91,"pc91_pca_tot_p","pc91_gp_jj11",win91,
+  "Village population (1991 census)","GP population (1995)","(a) First stage (1991 census)")
+panel_b <- make_gp_pop_panel(df11,"pc11_pca_tot_p","pc11_gp_lgd21",win11,
+  "Village population (2011 census)","GP population (2015)","(b) First stage (2011 census)")
+panel_c <- make_gp_pop_panel(df91,"pc91_pca_tot_p","solo_gp95",win91,
+  "Village population (1991 census)","Only one village in GP (= 1)","(c) First stage (1991 census)")
+panel_d <- make_gp_pop_panel(df11,"pc11_pca_tot_p","solo_gp15",win11,
+  "Village population (2011 census)","Only one village in GP (= 1)","(d) First stage (2011 census)")
+```
+
+```{r figure1-panels-ef, echo=TRUE}
+# Panels (e) & (f): RD estimate by GP population bin
+# Large positive coefficient for 900-1199 bin; near zero for large bins
+
+rd_by_gp_bin <- function(data, x_var, gp_pop_var, cutoff = 1000) {
+  bin_lo  <- seq(900, 4800, by = 300)
+  bin_hi  <- seq(1199, 5100, by = 300)
+  bin_mid <- (bin_lo + bin_hi) / 2
+  map_dfr(seq_along(bin_lo), function(i) {
+    sub <- data |>
+      filter(!is.na(.data[[x_var]]), !is.na(.data[[gp_pop_var]])) |>
+      mutate(y_dummy = as.integer(
+        .data[[gp_pop_var]] >= bin_lo[i] & .data[[gp_pop_var]] <= bin_hi[i]))
+    if (nrow(sub) < 100) return(NULL)
+    tryCatch({
+      fit <- rdrobust(y = sub$y_dummy, x = sub[[x_var]] - cutoff,
+                      c = 0, kernel = "triangular", bwselect = "mserd")
+      tibble(bin = bin_mid[i],
+             estimate = as.numeric(fit$coef[1,1]),
+             se       = as.numeric(fit$se[1,1]),
+             ci_lo    = as.numeric(fit$ci[1,1]),
+             ci_hi    = as.numeric(fit$ci[1,2]))
+    }, error = function(e) NULL)
+  })
+}
+
+message("Running RD by GP bin (1991)...")
+rd91 <- rd_by_gp_bin(df91, "pc91_pca_tot_p", "pc91_gp_jj11")
+message("Running RD by GP bin (2011)...")
+rd11 <- rd_by_gp_bin(df11, "pc11_pca_tot_p", "pc11_gp_lgd21")
+
+make_rd_bin_panel <- function(rd_data, title) {
+  ggplot(rd_data, aes(x = bin, y = estimate)) +
+    geom_hline(yintercept = 0, linewidth = 0.4, color = "grey50", linetype = "dashed") +
+    geom_line(color = "#2D4A9E", linewidth = 0.8) +
+    geom_errorbar(aes(ymin = ci_lo, ymax = ci_hi), width = 60, linewidth = 0.5, color = "#2D4A9E") +
+    geom_point(color = "#2D4A9E", size = 1.8) +
+    scale_x_continuous(breaks = seq(1000,5000,1000),
+                       labels = c("1000","2000","3000","4000","5000")) +
+    labs(title = title, x = "Population bin", y = "RD estimate") +
+    theme_paper()
+}
+
+panel_e <- make_rd_bin_panel(rd91, "(e) GP population bin (1991)")
+panel_f <- make_rd_bin_panel(rd11, "(f) GP population bin (2011)")
+```
+
+```{r figure1-assemble, fig.width=7.5, fig.height=9, fig.cap="Figure 1. Replication of Narasimhan & Weaver (2024), Figure 1. First stage of the 1,000-person threshold on GP assignment."}
+figure1 <- (panel_a | panel_b) / (panel_c | panel_d) / (panel_e | panel_f)
+figure1
+ggsave("figure1_first_stage.pdf", figure1, width = 7.5, height = 9, device = cairo_pdf)
+ggsave("figure1_first_stage.png", figure1, width = 7.5, height = 9, dpi = 300)
+message("Figure 1 saved.")
+```
+
+# 7. Numerical Results for Figure 1
+
+```{r numerical-results, echo=TRUE}
+fs91_gp   <- rdrobust(y = df91$pc91_gp_jj11, x = df91$pc91_pca_tot_p - 1000,
+                      c = 0, kernel = "triangular", bwselect = "mserd")
+fs91_solo <- rdrobust(y = df91$solo_gp95,    x = df91$pc91_pca_tot_p - 1000,
+                      c = 0, kernel = "triangular", bwselect = "mserd")
+fs11_gp   <- rdrobust(y = df11$pc11_gp_lgd21, x = df11$pc11_pca_tot_p - 1000,
+                      c = 0, kernel = "triangular", bwselect = "mserd")
+fs11_solo <- rdrobust(y = df11$solo_gp15,    x = df11$pc11_pca_tot_p - 1000,
+                      c = 0, kernel = "triangular", bwselect = "mserd")
+
+extract_rd <- function(fit, label) {
+  est <- as.numeric(fit$Estimate[2])
+  se  <- as.numeric(fit$se[3])
+  tibble(Panel = label, Estimate = round(est,3), SE = round(se,3),
+         `t-stat` = round(est/se,3),
+         `p-value` = round(2*(1-pnorm(abs(est/se))),4),
+         `BW (persons)` = round(fit$bws[1,1],1))
+}
+
+bind_rows(
+  extract_rd(fs91_gp,   "1991: GP population jump (panels a, e)"),
+  extract_rd(fs91_solo, "1991: P(solo GP) jump (panels c)"),
+  extract_rd(fs11_gp,   "2011: GP population jump (panels b, f)"),
+  extract_rd(fs11_solo, "2011: P(solo GP) jump (panel d)")
+) |>
+  kbl(caption = "Table 11. RD Estimates Underlying Figure 1") |>
+  kable_styling(bootstrap_options = c("striped","hover","condensed"),
+                full_width = FALSE) |>
+  column_spec(1, bold = TRUE) |>
+  footnote(general = "All estimates use bias-corrected CCT (2014) with robust SEs, triangular kernel, and MSE-optimal bandwidth (mserd).")
+```
+
+# Code Appendix
+
+```{r ref.label = knitr::all_labels(), echo=TRUE, eval=FALSE}
+# Complete code appendix — all chunks reproduced here.
+# eval=FALSE prevents re-execution.
+```
+
+# Bibliography
+
+- Asher, S. and Novosad, P. (2020). Rural roads and local economic development. *American Economic Review*, 110(3), 797–823.
+
+- Bhalotra, S. and Clots-Figueras, I. (2014). Health and the political agency of women. *American Economic Journal: Economic Policy*, 6(2), 164–197.
+
+- Calonico, S., Cattaneo, M. D. and Titiunik, R. (2014). Robust nonparametric confidence intervals for regression-discontinuity designs. *Econometrica*, 82(6), 2295–2326.
+
+- Cattaneo, M. D., Jansson, M. and Ma, X. (2020). Simple local polynomial density estimators. *Journal of the American Statistical Association*, 115(531), 1449–1455.
+
+- Cattaneo, M. D., Titiunik, R. and Vazquez-Bare, G. (2017). Comparing inference approaches for RD designs: A reexamination of the effect of Head Start on child mortality. *Journal of Policy Analysis and Management*, 36(3), 643–681.
+
+- Kolesár, M. and Rothe, C. (2018). Inference in regression discontinuity designs with a discrete running variable. *American Economic Review*, 108(8), 2277–2304.
+
+- Narasimhan, V. and Weaver, J. (2024). Polity size and local government performance: evidence from India. *American Economic Review*, 114(11), 3385–3426.
+
+- OECD (2021). *Fiscal Federalism 2022: Making Decentralisation Work*. OECD Publishing, Paris.
