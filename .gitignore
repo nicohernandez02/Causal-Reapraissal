@@ -11,8 +11,11 @@
 *_cache/
 *_files/
 
-# Rendered output — regenerate with `quarto render`
+# Rendered output. The .qmd cannot be re-rendered without the
+# licensed replication data, so the rendered document is kept:
+# it is the only readable evidence of the analysis.
 *.html
+!reappraisal_final.html
 
 # Replication data — see data/README.md
 data/*

@@ -20,7 +20,18 @@ gap of 0.009, well inside one standard error. Crossing the 1,000-person
 threshold raises the probability of an own GP by about 29 percentage points,
 with t > 11. The first stage is not the weak link.
 
-## Reproducing
+## Reading the result
+
+`reappraisal_final.html` is the rendered analysis — a single self-contained
+document with every table and figure embedded, code folded by default.
+It is committed on purpose: the replication data are licensed and not
+included here, so nobody can re-render it, and the rendered document is
+the only readable evidence of what the analysis found.
+
+GitHub will not preview HTML inline. Download it, or open it through
+[htmlpreview](https://htmlpreview.github.io/).
+
+## Re-rendering it yourself
 
 ```r
 # 1. Get the data (see data/README.md) into data/cleandata/
@@ -36,11 +47,10 @@ on first run: `here`, `tidyverse`, `haven`, `rdrobust`, `rddensity`,
 ## Layout
 
 ```
-reappraisal_final.qmd   the full analysis, code folded by default
-data/                   replication data — not tracked, see data/README.md
+reappraisal_final.qmd    the analysis source
+reappraisal_final.html   the rendered document — start here
+data/                    replication data — not tracked, see data/README.md
 ```
-
-The rendered HTML is not committed; `quarto render` regenerates it.
 
 ## Context
 
