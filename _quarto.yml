@@ -1,0 +1,4 @@
+# Renders into outputs/ so the source stays at the root and every
+# generated document lands in one place.
+project:
+  output-dir: outputs

@@ -22,7 +22,7 @@ with t > 11. The first stage is not the weak link.
 
 ## Reading the result
 
-`reappraisal_final.html` is the rendered analysis — a single self-contained
+`outputs/reappraisal_final.html` is the rendered analysis — a single self-contained
 document with every table and figure embedded, code folded by default.
 It is committed on purpose: the replication data are licensed and not
 included here, so nobody can re-render it, and the rendered document is
@@ -48,7 +48,8 @@ on first run: `here`, `tidyverse`, `haven`, `rdrobust`, `rddensity`,
 
 ```
 reappraisal_final.qmd    the analysis source
-reappraisal_final.html   the rendered document — start here
+_quarto.yml              renders into outputs/
+outputs/                 the rendered document — start here
 data/                    replication data — not tracked, see data/README.md
 ```
 

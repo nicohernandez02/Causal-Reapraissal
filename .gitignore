@@ -15,7 +15,7 @@
 # licensed replication data, so the rendered document is kept:
 # it is the only readable evidence of the analysis.
 *.html
-!reappraisal_final.html
+!outputs/reappraisal_final.html
 
 # Replication data — see data/README.md
 data/*
