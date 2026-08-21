@@ -116,15 +116,15 @@ for (pkg in packages) {
 
 options(scipen = 999)
 
-wdir <- "/Users/nico/Desktop/summative-reappraisal-LSE-73280-2526"
-setwd(wdir)
+# Project root, resolved at run time. Works on any machine.
+wdir <- here::here()
 ```
 
 # 2. Data Loading
 
 ```{r load-data, echo=TRUE}
 dta_files <- list.files(
-  path      = file.path(wdir, "Data reproduction/Data/cleandata"),
+  path      = file.path(wdir, "data", "cleandata"),
   pattern   = "\\.dta$",
   full.names = TRUE,
   recursive  = TRUE
