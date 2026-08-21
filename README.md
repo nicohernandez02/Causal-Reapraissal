@@ -20,6 +20,8 @@ gap of 0.009, well inside one standard error. Crossing the 1,000-person
 threshold raises the probability of an own GP by about 29 percentage points,
 with t > 11. The first stage is not the weak link.
 
+![Density continuity at the 1,000-person cutoff](outputs/figures/01_density_continuity_test.png)
+
 ## Reading the result
 
 `outputs/reappraisal_final.html` is the rendered analysis — a single self-contained
@@ -47,11 +49,26 @@ on first run: `here`, `tidyverse`, `haven`, `rdrobust`, `rddensity`,
 ## Layout
 
 ```
-reappraisal_final.qmd    the analysis source
-_quarto.yml              renders into outputs/
-outputs/                 the rendered document — start here
-data/                    replication data — not tracked, see data/README.md
+reappraisal_final.qmd        the analysis source
+_quarto.yml                  renders into outputs/
+outputs/figures/             six plots, as PNG
+outputs/tables/              twelve result tables, as CSV
+outputs/reappraisal_final.html   the full document, everything embedded
+data/                        replication data — not tracked, see data/README.md
 ```
+
+Figures and tables are extracted from the rendered document so they show
+up directly on GitHub: PNGs display inline and CSVs render as tables. The
+HTML holds the same results with the narrative around them.
+
+| Figure | What it shows |
+|---|---|
+| `01_density_continuity_test` | McCrary-style density test at the 1,000-person cutoff |
+| `02_rd_estimate_plot` | the RD estimate |
+| `03_placebo_cutoff_test` | estimates at cutoffs where nothing should happen |
+| `04_bandwidth_sensitivity` | how the estimate moves with the bandwidth |
+| `05_symmetric_window_analysis` | symmetric windows around the threshold |
+| `06_rd_bin_panels_2011` | binned RD panels, 2011 census window |
 
 ## Context
 

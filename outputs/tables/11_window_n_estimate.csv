@@ -1,0 +1,6 @@
+Window,N,Estimate,SE,CI lower,CI upper
+Narrow (±50),3381,0.268,0.036,0.198,0.338
+Medium (±100),6800,0.328,0.024,0.281,0.375
+Wide (±200),13767,0.374,0.016,0.342,0.406
+Note:,,,,,
+"Highlighted row (±50) is the most locally valid specification. All three estimates are statistically significant, confirming instrument strength under the most demanding version of the continuity assumption.",,,,,

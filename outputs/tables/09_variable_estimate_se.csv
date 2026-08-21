@@ -1,0 +1,5 @@
+Variable,Estimate,SE,t-stat,p-value,Significant
+SC population share (1991),-7.8128,5.1645,-1.513,0.1303,No ✓
+ST population share (1991),0.5065,0.8793,0.576,0.5646,No ✓
+Note:,,,,,
+0 of 2 covariates show a significant discontinuity. Design validity: supported.,,,,,

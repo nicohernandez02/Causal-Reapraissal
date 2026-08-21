@@ -1,0 +1,5 @@
+side,N,P(Own GP),Avg GP population,Avg village pop.
+Above cutoff (≥ 1000),30881,0.655,2277,2059
+Below cutoff (< 1000),49276,0.022,1741,488
+Note:,,,,
+Jump in P(Own GP) = -0.633. Design: Check bandwidth.,,,,

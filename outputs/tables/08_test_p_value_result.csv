@@ -1,0 +1,2 @@
+Test,p-value,Result,Interpretation
+Cattaneo-Jansson-Ma density continuity test,0.8184,Fail to reject H0 — no evidence of manipulation,Density is smooth at the cutoff; design validity supported

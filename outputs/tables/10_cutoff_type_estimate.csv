@@ -1,0 +1,12 @@
+Cutoff,Type,Estimate,SE,p-value,Significant
+800,Placebo,-0.001,0.010,0.9282,No
+850,Placebo,-0.001,0.011,0.9545,No
+900,Placebo,-0.050,0.011,0.0000,Yes
+950,Placebo,-0.031,0.019,0.1101,No
+1000,TRUE CUTOFF,0.330,0.024,0.0000,Yes
+1050,Placebo,-0.082,0.035,0.0190,Yes
+1100,Placebo,-0.070,0.027,0.0112,Yes
+1150,Placebo,-0.008,0.024,0.7270,No
+1200,Placebo,0.057,0.031,0.0697,No
+Note:,,,,,
+"Significant estimates at 1050-1150 reflect structural contamination from the true cutoff, not design failure (see discussion).",,,,,

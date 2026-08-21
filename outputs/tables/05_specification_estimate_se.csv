@@ -1,0 +1,4 @@
+Specification,Estimate,SE,Note
+Unfiltered (all districts),0.282,0.024,Includes non-compliant districts → attenuated
+Filtered (main sample),0.330,0.024,Excludes non-compliers → cleaner instrument
+Difference (Filtered − Unfiltered),0.048,NA,Non-compliers dilute the jump (expected)

@@ -1,0 +1,8 @@
+,Value
+With mass-point correction,0.3299
+Without mass-point correction,0.3314
+Difference (mass-point effect),0.0015
+Total replication gap (Stata vs R),0.0349
+Mass points account for (%),4.3000
+Note:,
+Mass points account for 4.3% of the 0.009 gap. Software implementation differences (CCT estimator) explain the remaining 95.7%.,

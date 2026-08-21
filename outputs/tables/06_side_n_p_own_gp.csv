@@ -1,0 +1,5 @@
+Side,N,P(Own GP),Avg GP pop.,Avg village pop.
+Above 1000,6098,0.549,1408,1097
+Below 1000,7669,0.065,1803,896
+Note:,,,,
+P(Own GP) should be much higher above 1000. Avg village pop. should be similar on both sides.,,,,

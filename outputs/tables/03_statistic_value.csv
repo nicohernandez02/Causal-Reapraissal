@@ -1,0 +1,10 @@
+Statistic,Value
+Bias-corrected estimate (τ̂.bc),0.3299
+Robust SE (se.rb),0.0237
+t-statistic,13.9436
+p-value,0.0000
+95% CI lower,0.2835
+95% CI upper,0.3763
+MSE-optimal bandwidth (persons),118.6254
+Paper benchmark,0.2950
+Difference (paper − replication),-0.0349

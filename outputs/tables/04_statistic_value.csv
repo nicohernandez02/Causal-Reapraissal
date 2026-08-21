@@ -1,0 +1,8 @@
+Statistic,Value
+Bias-corrected estimate (persons),-408.7
+Robust SE,29.8
+t-statistic,-13.72
+p-value,0
+95% CI lower,-467.1
+95% CI upper,-350.3
+Interpretation,Crossing 1000 reduces GP size by ~409 persons

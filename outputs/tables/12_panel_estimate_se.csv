@@ -1,0 +1,7 @@
+Panel,Estimate,SE,t-stat,p-value,BW (persons)
+"1991: GP population jump (panels a, e)",-408.715,29.790,-13.720,0,132.8
+1991: P(solo GP) jump (panels c),0.330,0.024,13.944,0,118.6
+"2011: GP population jump (panels b, f)",-741.443,41.746,-17.761,0,301.4
+2011: P(solo GP) jump (panel d),0.376,0.016,23.324,0,261.5
+Note:,,,,,
+"All estimates use bias-corrected CCT (2014) with robust SEs, triangular kernel, and MSE-optimal bandwidth (mserd).",,,,,

@@ -20,3 +20,6 @@
 # Replication data — see data/README.md
 data/*
 !data/README.md
+
+# scratch from the extraction pass
+outputs/_malos/
