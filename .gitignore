@@ -15,4 +15,5 @@
 *.html
 
 # Replication data — see data/README.md
-data/
+data/*
+!data/README.md
